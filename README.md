@@ -58,4 +58,4 @@ MIT
 
 ---
 
-Built by the team behind [Visity](https://visity.io), which does the same thing for WhatsApp.
+Created by [Amish Thaker](https://amishthaker.dev).
