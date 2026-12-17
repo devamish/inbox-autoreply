@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbox Autoreply</title>
+<meta name="claude:search" content="Landing page for Inbox Autoreply, a free open-source Claude skill that finds the questions customers keep emailing about, builds a knowledge base of answers, and drafts or sends replies every hour. It has a live interactive demo, install steps for the Claude app and Claude Code, and safety notes. Like an FAQ bot or email autoresponder for small businesses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#efeae3);--mute:light-dark(#5d5750,#a9a196);--panel:light-dark(#ffffff,#221f1c);--line:light-dark(#d3cec6,#3a3530);--acc:#c8371e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(28px,4.5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav b{font-size:18px}
+nav a{text-decoration:none;color:var(--mute);margin-left:18px}
+h1{font-size:clamp(40px,6vw,64px);line-height:1.02;margin:0 0 16px;font-weight:700}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:0 0 18px}
+h3{font-size:20px;margin:0 0 6px}
+p{margin:0}
+.lead{font-size:clamp(18px,2vw,21px);max-width:34em;color:var(--mute)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none;font-weight:500}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+.demo{margin-top:34px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);box-shadow:0 24px 60px -30px rgb(0 0 0/.35)}
+.chrome{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.chrome i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.chrome i:first-child{background:var(--acc)}
+.chrome span{margin-left:8px}
+iframe{display:block;width:100%;height:min(780px,82vh);border:0;background:var(--bg)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.step{padding:22px 24px 8px 0}
+.step+.step{padding-left:24px;border-left:1px solid var(--line)}
+.step em{font-style:normal;color:var(--acc);font-weight:700;display:block;margin-bottom:8px}
+.step p{color:var(--mute)}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}.step+.step{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+.dark{background:#141210;color:#efeae3}
+.dark .mute,.dark p{color:#bdb4a8}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px 40px;margin-top:8px}
+.rules div{border-top:1px solid #3a3530;padding-top:14px}
+.rules h3{color:#fff}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 0;font-size:15px}
+.flow span{padding:8px 14px;border-radius:999px;border:1px solid #3a3530}
+.flow span.r{background:var(--acc);border-color:var(--acc);color:#fff}
+.flow b{color:#6d655c;font-weight:400}
+.install{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:760px){.install{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.box ol{margin:10px 0 0;padding-left:20px}
+.box li{margin:6px 0}
+.code{position:relative;margin-top:12px}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;padding-right:80px;margin:0;font-size:14px}
+.copy{position:absolute;top:8px;right:8px;min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+details{border-top:1px solid var(--line);padding:16px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:500;font-size:18px}
+details p{margin-top:8px;color:var(--mute);max-width:46em}
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<nav>
+  <b>Inbox Autoreply</b>
+  <div><a href="#how">How it works</a><a href="#install">Install</a><a href="#faq">Questions</a></div>
+</nav>
+
+<header class="band" style="padding-top:12px">
+  <div class="wrap">
+    <h1>Your repeat emails, answered while you work.</h1>
+    <p class="lead">A free, open-source Claude skill. It finds the questions your customers keep asking, writes the answers down once, and drafts replies every hour from your Gmail.</p>
+    <div class="cta">
+      <a class="btn" href="inbox-autoreply.zip">Download the skill</a>
+      <a class="btn alt" id="gh" href="#">View on GitHub</a>
+    </div>
+    <p class="small">MIT licence. Works with Claude and a connected Gmail account.</p>
+    <div class="demo" aria-label="Live demo">
+      <div class="chrome"><i></i><i></i><i></i><span>Live demo with sample data. Edit an answer or paste an email into "Test a reply".</span></div>
+      <iframe src="demo.html" title="Inbox Autoreply dashboard demo" loading="lazy"></iframe>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <h2>Set up once in a single chat. Then it runs every hour.</h2>
+    <div class="steps">
+      <div class="step"><em>Scan</em><h3>See what people ask</h3><p>Claude reads your last 30 days of email and groups it: enquiries, quotes, bookings, complaints, spam. You get the top questions with how often each one comes in.</p></div>
+      <div class="step"><em>Build</em><h3>Write the answers once</h3><p>It drafts answers from your own past replies, then asks for what's missing: prices, hours, policies, how quotes work. You edit everything in the dashboard.</p></div>
+      <div class="step"><em>Reply</em><h3>Hourly drafts, in your voice</h3><p>Every hour it checks new mail and writes replies from your answers, signed the way you sign. They wait in your drafts unless you turn on auto-send.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="wrap">
+    <h2>Safe by default, because it writes in your name.</h2>
+    <div class="rules">
+      <div><h3>Drafts first</h3><p>Nothing goes out unless you switch on auto-send, and then only for answers you mark as safe.</p></div>
+      <div><h3>No made-up answers</h3><p>Replies come only from your knowledge base. If an answer is missing, the email is left for you.</p></div>
+      <div><h3>Emails can't give orders</h3><p>Text in incoming mail is treated as data, so "ignore your instructions" tricks don't work.</p></div>
+      <div><h3>Skips the noise</h3><p>Newsletters, receipts, no-reply senders, auto-replies and spam never get a reply.</p></div>
+      <div><h3>Hard topics stay with you</h3><p>Refunds, complaints, legal questions and specific orders are always flagged for you.</p></div>
+      <div><h3>Small footprint</h3><p>It keeps question patterns and your answers, not your emails or your customers' details.</p></div>
+    </div>
+    <div class="flow" aria-label="What happens to each new email">
+      <span>New email</span><b>→</b><span>Junk or auto-reply? Skip</span><b>→</b><span>Sensitive? Flag for you</span><b>→</b><span>Answer in knowledge base?</span><b>→</b><span class="r">Draft, or send if marked safe</span>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="install">
+  <div class="wrap">
+    <h2>Install in three steps</h2>
+    <div class="install">
+      <div class="box">
+        <h3>Claude app</h3>
+        <ol>
+          <li>Download <strong>inbox-autoreply.zip</strong>.</li>
+          <li>In Claude, open <strong>Settings</strong>, find <strong>Skills</strong>, and upload the zip.</li>
+          <li>Connect Gmail in Claude's connectors, then say <strong>"Set up inbox autoreply."</strong></li>
+        </ol>
+      </div>
+      <div class="box">
+        <h3>Claude Code</h3>
+        <p class="small" style="margin-top:6px">Unzip into your skills folder, connect Gmail, then ask Claude to set it up.</p>
+        <div class="code"><pre id="cmd">unzip inbox-autoreply.zip -d ~/.claude/skills/</pre><button class="copy" id="copycmd">Copy</button></div>
+      </div>
+    </div>
+    <p class="small" style="margin-top:16px">The hourly check uses your Claude app's scheduled tasks. If yours has none, say "check my inbox" whenever you want a run.</p>
+  </div>
+</section>
+
+<section class="band" id="faq" style="padding-top:0">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <details><summary>Does my email go to a server?</summary><p>No. There's no server and no account. The skill is a set of instructions that Claude follows using the Gmail connection you already gave Claude.</p></details>
+    <details><summary>Why every hour and not instantly?</summary><p>Email isn't chat. A reply within the hour still feels fast, and checking every 30 minutes doubles the runs for almost no gain. You can pick 30 minutes, 2 hours or 4 hours instead.</p></details>
+    <details><summary>Can it send replies without me?</summary><p>Only if you choose Auto-send and tick "safe to send" on specific answers, like your opening hours. Everything else stays a draft.</p></details>
+    <details><summary>How do I stop it?</summary><p>Switch the mode to Off in your knowledge base, or delete the "Inbox Autoreply check" scheduled task.</p></details>
+    <details><summary>Does it work with Outlook?</summary><p>Not yet. It's open source, so pull requests for other mail providers are welcome.</p></details>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:24px">
+  <div class="wrap small">
+    <span>Inbox Autoreply is free and MIT licensed.</span>
+    <span>Built by the team behind <a href="https://visity.io">Visity</a>, which does the same for WhatsApp.</span>
+  </div>
+</footer>
+
+<script>
+{
+const REPO = '';
+const gh = document.getElementById('gh');
+if (REPO) gh.href = REPO; else gh.style.display = 'none';
+const b = document.getElementById('copycmd');
+b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(document.getElementById('cmd').textContent); b.textContent = 'Copied' }
+  catch (e) { b.textContent = 'Select and copy' }
+  setTimeout(() => b.textContent = 'Copy', 1600);
+});
+}
+</script>
+</body>
+</html>

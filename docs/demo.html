@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbox Autoreply dashboard</title>
+<meta name="claude:search" content="An interactive dashboard for an email auto-reply setup. It shows the types of email a business gets, the questions customers ask most, and an editable knowledge base of answers with auto-send switches, reply mode and check frequency. A test box previews which answer a new email would get, and a button copies the whole setup as text. Similar to a help desk or FAQ builder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#efeae3);--mute:light-dark(#5d5750,#a9a196);--panel:light-dark(#ffffff,#221f1c);--line:light-dark(#d3cec6,#3a3530);--acc:#c8371e;--acc2:light-dark(#f6ddd6,#3d1f18);--ok:light-dark(#2f6b3a,#7cc58a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 6px;font-weight:700}
+h2{font-size:22px;margin:0 0 12px;line-height:1.2}
+p{margin:0}
+.sub{color:var(--mute)}
+.sample{font-size:13px;color:var(--mute);margin-top:6px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.fig b{display:block;font-size:34px;line-height:1.05}
+.fig span{color:var(--mute);font-size:14px}
+.fig.hot b{color:var(--acc)}
+.types{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.trow{display:grid;grid-template-columns:150px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:15px;padding:3px 0}
+.trow i{display:block;height:14px;background:var(--ink);border-radius:3px}
+.trow.junk i{background:var(--line)}
+.trow em{font-style:normal;text-align:right;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.trow{grid-template-columns:110px minmax(0,1fr) 36px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button,select,input,textarea{font:inherit;color:inherit}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.q summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.q summary::-webkit-details-marker{display:none}
+.q summary strong{font-weight:500}
+.cnt{font-size:14px;color:var(--mute)}
+.bar{grid-column:1/-1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.pill{font-size:13px;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.pill.gap{background:var(--acc2);color:var(--acc)}
+.pill.ok{background:transparent;color:var(--ok);border:1px solid currentColor}
+.pill.auto{background:var(--ink);color:var(--bg)}
+.qb{padding:0 16px 16px;display:grid;gap:10px}
+.ex{font-size:14px;color:var(--mute)}
+label{font-size:14px;color:var(--mute);display:block}
+textarea,input[type=text],input[type=number],select{width:100%;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:15px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.side{display:grid;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:10px 6px;min-height:44px;cursor:pointer;font-size:15px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{font-size:14px;color:var(--mute)}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:8px;padding:12px 16px;min-height:44px;font-weight:500;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.prev{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:12px;font-size:15px}
+.match{font-size:14px}
+.match b{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+pre{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title">Your inbox, answered</h1>
+  <p class="sub" id="meta"></p>
+  <p class="sample" id="samplenote">Sample data from an imaginary cake studio. After you install the skill, Claude fills this page with your own inbox.</p>
+  <div class="figs" id="figs"></div>
+  <div class="types"><h2>What people email you about</h2><div id="types"></div></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap grid">
+  <section>
+    <h2>Top questions and your answers</h2>
+    <div class="chips" id="filters">
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="gap" aria-pressed="false">Needs an answer</button>
+      <button class="chip" data-f="auto" aria-pressed="false">Auto-send on</button>
+    </div>
+    <div id="qs"></div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <h2 style="margin:0">Reply mode</h2>
+      <div class="seg" id="mode">
+        <button data-m="drafts">Drafts</button>
+        <button data-m="auto">Auto-send</button>
+        <button data-m="off">Off</button>
+      </div>
+      <p class="note" id="modenote"></p>
+      <div>
+        <label for="every">Check for new email</label>
+        <select id="every">
+          <option>every 30 minutes</option><option>every 1 hour</option><option>every 2 hours</option><option>every 4 hours</option>
+        </select>
+      </div>
+      <label class="tog"><input type="checkbox" id="hours"> Only during business hours</label>
+      <div>
+        <label for="maxs">Most emails sent per check</label>
+        <input type="number" id="maxs" min="1" max="50">
+      </div>
+      <div>
+        <label for="greet">Greeting</label>
+        <input type="text" id="greet">
+      </div>
+      <div>
+        <label for="sig">Signature</label>
+        <textarea id="sig" style="min-height:64px"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0">Test a reply</h2>
+      <label for="test">Paste a customer email</label>
+      <textarea id="test">Hi, do you do eggless cakes? And are you open on Sunday?</textarea>
+      <p class="match" id="match"></p>
+      <div class="prev" id="preview"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0">Finish setup</h2>
+      <p class="note">Copy your setup and paste it back to Claude. Claude saves it and starts the hourly check.</p>
+      <button class="btn" id="copy">Copy setup for Claude</button>
+      <button class="btn alt" id="reset">Undo my edits</button>
+    </div>
+  </aside>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<!-- Claude replaces this JSON with the user's own data. Keep the same shape. -->
+<script id="inbox-data" type="application/json">
+{
+  "business": "Maple Street Cake Studio",
+  "sample": true,
+  "period": "Last 30 days",
+  "scanned": 214,
+  "conversations": 83,
+  "types": [
+    {"name": "Enquiry", "count": 31},
+    {"name": "Quote request", "count": 22},
+    {"name": "Booking", "count": 14},
+    {"name": "Order or status", "count": 9},
+    {"name": "Complaint or issue", "count": 3},
+    {"name": "Payment or invoice", "count": 4},
+    {"name": "Vendor pitch", "count": 19, "junk": true},
+    {"name": "Newsletters and receipts", "count": 112, "junk": true}
+  ],
+  "questions": [
+    {"id": "q1", "q": "Do you make eggless or vegan cakes?", "also": "eggless, vegan, egg free, no eggs", "count": 14, "example": "Customer asked if a birthday cake could be made without eggs.", "answer": "Yes, every cake on our menu can be made eggless at no extra cost. Vegan options are available for chocolate and vanilla sponges.", "source": "past reply", "auto": true},
+    {"id": "q2", "q": "How much is a custom birthday cake?", "also": "price, cost, how much, rate, quote", "count": 12, "example": "Customer wanted a price for a 2 kg themed cake.", "answer": "Custom cakes start at $45 per kg. Themed designs with figures add $15 to $40 depending on detail. Send us the size, flavour and a reference picture for an exact quote.", "source": "past reply", "auto": false},
+    {"id": "q3", "q": "What are your opening hours?", "also": "open, hours, timing, close, sunday, weekend", "count": 9, "example": "Customer asked if the shop is open on Sunday morning.", "answer": "We're open Tuesday to Sunday, 10am to 8pm, and closed on Mondays.", "source": "past reply", "auto": true},
+    {"id": "q4", "q": "How many days in advance should I order?", "also": "advance, notice, last minute, tomorrow, same day", "count": 8, "example": "Customer asked if a cake could be ready by tomorrow.", "answer": "Please order at least 3 days ahead for custom cakes. Menu cakes can often be ready the next day, so reply with your date and we'll confirm.", "source": "past reply", "auto": false},
+    {"id": "q5", "q": "Do you deliver, and how much does it cost?", "also": "delivery, deliver, ship, pickup, collect", "count": 7, "example": "Customer asked about delivery to a nearby suburb.", "answer": "", "source": "", "auto": false},
+    {"id": "q6", "q": "Can I change or cancel my order?", "also": "cancel, change, reschedule, refund", "count": 5, "example": "Customer wanted to move a pickup by one day.", "answer": "", "source": "", "auto": false},
+    {"id": "q7", "q": "Do you have sugar-free options?", "also": "sugar free, diabetic, low sugar", "count": 4, "example": "Customer asked for a cake suitable for an older relative.", "answer": "", "source": "", "auto": false}
+  ],
+  "alwaysAsk": ["Refunds and complaints", "Custom quotes beyond the price list", "Anything about a specific order or payment"],
+  "settings": {"mode": "drafts", "every": "every 1 hour", "hoursOnly": false, "maxSends": 10, "greeting": "Hi {name},", "signature": "Thanks,\nPriya\nMaple Street Cake Studio"}
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const raw = JSON.parse($('inbox-data').textContent);
+const KEY = 'inbox-autoreply:' + raw.business;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fresh = () => JSON.parse(JSON.stringify(raw));
+let st;
+try { st = JSON.parse(localStorage.getItem(KEY)) } catch (e) { st = null }
+if (!st || !st.questions) st = fresh();
+const hot = window.claude?.hot;
+if (hot?.data?.questions) st = hot.data;
+let filter = 'all';
+const open = new Set();
+
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(st)) } catch (e) {}
+};
+hot?.snapshot?.(() => st);
+
+const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1800) };
+
+function head() {
+  $('title').textContent = 'Your inbox, answered';
+  $('meta').textContent = st.business + ' · ' + st.period;
+  $('samplenote').style.display = st.sample ? '' : 'none';
+  const qs = st.questions, answered = qs.filter(q => q.answer.trim()).length;
+  const repeat = qs.reduce((a, q) => a + q.count, 0);
+  const cover = st.conversations ? Math.round(qs.filter(q => q.answer.trim()).reduce((a, q) => a + q.count, 0) / st.conversations * 100) : 0;
+  const figs = [
+    [st.scanned, 'emails read'],
+    [st.conversations, 'real customer conversations'],
+    [repeat, 'were repeat questions'],
+    [cover + '%', 'could be answered today', 1],
+    [qs.length - answered, 'answers still missing', 1]
+  ];
+  $('figs').innerHTML = figs.map(f => `<div class="fig${f[2] ? ' hot' : ''}"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
+  const max = Math.max(...st.types.map(t => t.count), 1);
+  $('types').innerHTML = st.types.map(t => `<div class="trow${t.junk ? ' junk' : ''}"><span>${esc(t.name)}</span><i style="width:${t.count / max * 100}%"></i><em>${esc(t.count)}</em></div>`).join('') +
+    '<p class="note" style="margin-top:8px">Grey rows are skipped automatically.</p>';
+}
+
+function list() {
+  const max = Math.max(...st.questions.map(q => q.count), 1);
+  const show = st.questions.filter(q => filter === 'all' || (filter === 'gap' ? !q.answer.trim() : q.auto && q.answer.trim()));
+  $('qs').innerHTML = show.length ? show.map(q => {
+    const gap = !q.answer.trim();
+    const pill = gap ? '<span class="pill gap">Needs an answer</span>' : q.auto ? '<span class="pill auto">Auto-send</span>' : '<span class="pill ok">Drafts</span>';
+    return `<details class="q" data-id="${esc(q.id)}"${open.has(q.id) ? ' open' : ''}>
+      <summary><strong>${esc(q.q)}</strong>${pill}<span class="cnt">Asked ${esc(q.count)} times</span><span></span><span class="bar"><i style="width:${q.count / max * 100}%"></i></span></summary>
+      <div class="qb">
+        <p class="ex">${esc(q.example)}</p>
+        <div><label for="a-${esc(q.id)}">Answer${q.source ? ' (from ' + esc(q.source) + ')' : ''}</label>
+        <textarea id="a-${esc(q.id)}" data-k="answer" placeholder="Type the answer you'd give every customer">${esc(q.answer)}</textarea></div>
+        <div><label for="w-${esc(q.id)}">Other ways people ask it</label>
+        <input type="text" id="w-${esc(q.id)}" data-k="also" value="${esc(q.also)}"></div>
+        <label class="tog"><input type="checkbox" id="s-${esc(q.id)}" data-k="auto"${q.auto ? ' checked' : ''}${gap ? ' disabled' : ''}> Safe to send without asking me</label>
+      </div></details>`;
+  }).join('') : '<p class="note">Nothing here yet.</p>';
+}
+
+function settings() {
+  const s = st.settings;
+  document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === s.mode));
+  $('modenote').textContent = {
+    drafts: 'Every reply waits in your Gmail drafts until you send it.',
+    auto: 'Replies built only from answers marked "safe to send" go out on their own. Everything else is a draft.',
+    off: 'The hourly check does nothing until you switch it back on.'
+  }[s.mode];
+  $('every').value = s.every; $('hours').checked = !!s.hoursOnly; $('maxs').value = s.maxSends;
+  $('greet').value = s.greeting; $('sig').value = s.signature;
+}
+
+const words = s => String(s).toLowerCase().match(/[a-z0-9]+/g) || [];
+const STOP = new Set('a an the and or do you your i we is are can to of for in on my me it at be have how what with any'.split(' '));
+function test() {
+  const text = $('test').value;
+  const w = new Set(words(text).filter(x => !STOP.has(x)));
+  const hits = st.questions.map(q => {
+    const terms = words(q.q + ' ' + q.also).filter(x => !STOP.has(x));
+    const phrases = String(q.also).toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
+    let score = terms.filter(t => w.has(t)).length + phrases.filter(p => p.includes(' ') && text.toLowerCase().includes(p)).length * 2;
+    return { q, score };
+  }).filter(h => h.score >= 2).sort((a, b) => b.score - a.score).slice(0, 3);
+  if (!text.trim()) { $('match').textContent = ''; $('preview').textContent = ''; return }
+  if (!hits.length) {
+    $('match').innerHTML = 'No answer matches. This email would be marked <b>Needs you</b>.';
+    $('preview').textContent = 'No reply written. You answer this one yourself.';
+    return;
+  }
+  const missing = hits.filter(h => !h.q.answer.trim());
+  const ready = hits.filter(h => h.q.answer.trim());
+  const s = st.settings;
+  const sends = s.mode === 'auto' && !missing.length && ready.every(h => h.q.auto);
+  $('match').innerHTML = 'Matched: ' + hits.map(h => esc(h.q.q)).join(' · ') + '<br>' +
+    (s.mode === 'off' ? 'Mode is off, so nothing happens.' : missing.length ? 'Some answers are missing, so this becomes a <b>draft</b> for you.' : sends ? 'This reply would be <b>sent automatically</b>.' : 'This reply would be saved as a <b>draft</b>.');
+  const greet = (s.greeting || '').replace('{name}', 'there');
+  const body = ready.map(h => h.q.answer.trim()).join('\n\n') + (missing.length ? '\n\n[You answer: ' + missing.map(h => h.q.q).join(', ') + ']' : '');
+  $('preview').textContent = [greet, body, s.signature].filter(Boolean).join('\n\n');
+}
+
+function kb() {
+  const s = st.settings;
+  const L = ['# Inbox Autoreply knowledge base', '', '## Settings',
+    '- mode: ' + s.mode, '- check every: ' + s.every.replace('every ', ''), '- business hours only: ' + (s.hoursOnly ? 'yes' : 'no'),
+    '- max sends per run: ' + s.maxSends, '- greeting style: ' + s.greeting, '- signature: ' + s.signature.replace(/\n/g, ' / '), '- language: match the customer', '', '## Answers', ''];
+  st.questions.forEach(q => {
+    L.push('### ' + q.q, '- also asked as: ' + q.also, '- answer: ' + (q.answer.trim() || '(missing, ask me)'), '- source: ' + (q.source || 'owner'), '- auto-send: ' + (q.auto && q.answer.trim() ? 'yes' : 'no'), '');
+  });
+  L.push('## Always ask me', ...(st.alwaysAsk || []).map(a => '- ' + a));
+  return 'Here is my Inbox Autoreply setup. Please save it and set up the check.\n\n' + L.join('\n');
+}
+
+function all() { head(); list(); settings(); test() }
+
+$('filters').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+  list();
+});
+$('qs').addEventListener('toggle', e => { const d = e.target; if (d.dataset?.id) d.open ? open.add(d.dataset.id) : open.delete(d.dataset.id) }, true);
+$('qs').addEventListener('input', e => {
+  const k = e.target.dataset.k, d = e.target.closest('.q'); if (!k || !d) return;
+  const q = st.questions.find(x => x.id === d.dataset.id);
+  q[k] = k === 'auto' ? e.target.checked : e.target.value;
+  if (k === 'answer' && !q.source && e.target.value.trim()) q.source = 'owner';
+  if (k === 'answer' && !e.target.value.trim()) q.auto = false;
+  save(); head(); test();
+});
+$('qs').addEventListener('change', e => { if (e.target.dataset.k === 'auto' || e.target.dataset.k === 'answer') list() });
+$('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.settings.mode = b.dataset.m; save(); settings(); test() });
+[['every', 'every'], ['maxs', 'maxSends'], ['greet', 'greeting'], ['sig', 'signature']].forEach(([id, k]) =>
+  $(id).addEventListener('input', e => { st.settings[k] = k === 'maxSends' ? Math.max(1, +e.target.value || 1) : e.target.value; save(); test() }));
+$('hours').addEventListener('change', e => { st.settings.hoursOnly = e.target.checked; save() });
+$('test').addEventListener('input', test);
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(kb()); toast('Copied. Paste it back to Claude.') }
+  catch (e) { toast('Copy was blocked. Select the text below instead.'); let p = $('fallback'); if (!p) { p = document.createElement('pre'); p.id = 'fallback'; p.className = 'prev'; $('copy').after(p) } p.textContent = kb() }
+});
+$('reset').addEventListener('click', () => { st = fresh(); save(); all(); toast('Back to the original answers') });
+
+all();
+}
+</script>
+</body>
+</html>
