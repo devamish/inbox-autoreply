@@ -58,4 +58,4 @@ MIT
 
 ---
 
-Created by [Amish Thaker](https://amishthaker.dev).
+Built by [Amish Thaker](https://amishthaker.dev).
